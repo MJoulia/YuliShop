@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./PaymentPage.css";
 import Navbar from "../Navbar/Navbar";
-import { API_URL } from "../../config";
+// import { API_URL } from "../../config";
 
 type CartItem = {
   id: string;
@@ -38,18 +38,23 @@ const LS_PENDING = "yulishop_pending_order";
 
 const fmtPrice = (cents: number, locale = "de-DE", currency = "EUR") =>
   new Intl.NumberFormat(locale, { style: "currency", currency }).format(
-    cents / 100
+    cents / 100,
   );
 
 // Luhn (validation carte simple)
 const luhnValid = (num: string) => {
   const s = num.replace(/\s+/g, "");
   if (!/^\d{12,19}$/.test(s)) return false;
-  let sum = 0, dbl = false;
+  let sum = 0,
+    dbl = false;
   for (let i = s.length - 1; i >= 0; i--) {
     let d = parseInt(s[i], 10);
-    if (dbl) { d *= 2; if (d > 9) d -= 9; }
-    sum += d; dbl = !dbl;
+    if (dbl) {
+      d *= 2;
+      if (d > 9) d -= 9;
+    }
+    sum += d;
+    dbl = !dbl;
   }
   return sum % 10 === 0;
 };
@@ -77,7 +82,13 @@ export default function PaymentPage() {
     const expOk = /^(\d{2})\/(\d{2})$/.test(cardExp);
     const cvcOk = /^\d{3,4}$/.test(cardCvc);
     const numOk = luhnValid(cardNumber);
-    return cardName.trim().length > 2 && expOk && cvcOk && numOk && !!pending?.items.length;
+    return (
+      cardName.trim().length > 2 &&
+      expOk &&
+      cvcOk &&
+      numOk &&
+      !!pending?.items.length
+    );
   }, [cardNumber, cardName, cardExp, cardCvc, pending]);
 
   const payNow = async (e: React.FormEvent) => {
@@ -93,7 +104,7 @@ export default function PaymentPage() {
       return;
     }
 
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5124";
+   // const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5124";
 
     setPaying(true);
     try {
@@ -101,15 +112,19 @@ export default function PaymentPage() {
       await new Promise((r) => setTimeout(r, 1000));
 
       // Puis création de l'ordre côté backend
-      const res = await fetch(`${API_URL}/api/orders`, {
+      /*const res = await fetch(`${API_URL}/api/orders`, {
         method: "POST",
         auth: true,
         body: JSON.stringify({
           customer: pending.customer,
           shippingMethod: pending.shippingMethod,
-          items: pending.items.map((it) => ({ productId: it.productId, sku: it.sku, quantity: it.quantity })),
+          items: pending.items.map((it) => ({
+            productId: it.productId,
+            sku: it.sku,
+            quantity: it.quantity,
+          })),
         }),
-      });
+      });*/
       const id = order.id;
 
       // Nettoyage
@@ -117,7 +132,11 @@ export default function PaymentPage() {
       saveCart([]);
       setSuccessId(id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Payment failed. Please try again.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Payment failed. Please try again.",
+      );
     } finally {
       setPaying(false);
     }
@@ -131,7 +150,10 @@ export default function PaymentPage() {
           <div className="panel">
             <h1>Payment</h1>
             <p>No pending order was found.</p>
-            <button onClick={() => (window.location.href = "/checkout")} className="btn">
+            <button
+              onClick={() => (window.location.href = "/checkout")}
+              className="btn"
+            >
               Back to checkout
             </button>
           </div>
@@ -148,8 +170,13 @@ export default function PaymentPage() {
           <div className="success-card">
             <h1>Payment successful 🎉</h1>
             <p>Your order has been placed.</p>
-            <p><strong>Order ID:</strong> {successId}</p>
-            <button className="btn" onClick={() => (window.location.href = "/home")}>
+            <p>
+              <strong>Order ID:</strong> {successId}
+            </p>
+            <button
+              className="btn"
+              onClick={() => (window.location.href = "/home")}
+            >
               Back to Home
             </button>
           </div>
@@ -207,8 +234,8 @@ export default function PaymentPage() {
                         .replace(/[^\d]/g, "")
                         .slice(0, 4)
                         .replace(/(\d{2})(\d{0,2})/, (_, a, b) =>
-                          b ? `${a}/${b}` : a
-                        )
+                          b ? `${a}/${b}` : a,
+                        ),
                     )
                   }
                   required
@@ -230,8 +257,15 @@ export default function PaymentPage() {
 
             {error && <div className="error">{error}</div>}
 
-            <button className="btn primary" type="submit" disabled={!validForm || paying} aria-busy={paying}>
-              {paying ? "Processing..." : `Pay now • ${fmtPrice(totals.totalCents)}`}
+            <button
+              className="btn primary"
+              type="submit"
+              disabled={!validForm || paying}
+              aria-busy={paying}
+            >
+              {paying
+                ? "Processing..."
+                : `Pay now • ${fmtPrice(totals.totalCents)}`}
             </button>
 
             <button
@@ -243,7 +277,8 @@ export default function PaymentPage() {
             </button>
 
             <p className="disclaimer">
-              Demo only — do not enter real card details. Replace with Stripe/PayPal in production.
+              Demo only — do not enter real card details. Replace with
+              Stripe/PayPal in production.
             </p>
           </form>
 
@@ -254,7 +289,9 @@ export default function PaymentPage() {
               {items.map((it) => (
                 <li key={it.id} className="line">
                   <img
-                    src={it.image || "https://via.placeholder.com/72x72?text=%20"}
+                    src={
+                      it.image || "https://via.placeholder.com/72x72?text=%20"
+                    }
                     alt={it.name}
                     loading="lazy"
                   />
@@ -267,23 +304,37 @@ export default function PaymentPage() {
                       <span>Qty: {it.quantity}</span>
                     </div>
                   </div>
-                  <div className="price">{fmtPrice(it.priceCents * it.quantity)}</div>
+                  <div className="price">
+                    {fmtPrice(it.priceCents * it.quantity)}
+                  </div>
                 </li>
               ))}
             </ul>
 
             <dl className="totals">
-              <div><dt>Subtotal</dt><dd>{fmtPrice(totals.subtotalCents)}</dd></div>
-              <div><dt>Shipping</dt><dd>{fmtPrice(totals.shippingCents)}</dd></div>
-              <div className="grand"><dt>Total</dt><dd>{fmtPrice(totals.totalCents)}</dd></div>
+              <div>
+                <dt>Subtotal</dt>
+                <dd>{fmtPrice(totals.subtotalCents)}</dd>
+              </div>
+              <div>
+                <dt>Shipping</dt>
+                <dd>{fmtPrice(totals.shippingCents)}</dd>
+              </div>
+              <div className="grand">
+                <dt>Total</dt>
+                <dd>{fmtPrice(totals.totalCents)}</dd>
+              </div>
             </dl>
 
             <div className="shipto">
               <h3>Ship to</h3>
               <p>
-                {customer.firstName} {customer.lastName}<br />
-                {customer.street}<br />
-                {customer.postalCode} {customer.city}, {customer.country}<br />
+                {customer.firstName} {customer.lastName}
+                <br />
+                {customer.street}
+                <br />
+                {customer.postalCode} {customer.city}, {customer.country}
+                <br />
                 {customer.email}
               </p>
             </div>
