@@ -9,6 +9,7 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    open: true
+    open: true,
+    sourcemap: true // Enable inline source maps for dev
   }
 })

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./PaymentPage.css";
 import Navbar from "../Navbar/Navbar";
+import { API_URL } from "../../config";
 
 type CartItem = {
   id: string;
@@ -79,6 +80,7 @@ export default function PaymentPage() {
   }, [cardNumber, cardName, cardExp, cardCvc, pending]);
 
   const payNow = async (e: React.FormEvent) => {
+    console.log("payNow", { pending, validForm });
     e.preventDefault();
     setError(null);
     if (!pending) {
@@ -90,13 +92,15 @@ export default function PaymentPage() {
       return;
     }
 
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5124";
+
     setPaying(true);
     try {
       // 🎭 MOCK: “confirmation” paiement (remplace par Stripe/PayPal plus tard)
       await new Promise((r) => setTimeout(r, 1000));
 
       // Puis création de l'ordre côté backend
-      const res = await fetch("/api/orders", {
+      const res = await fetch(`${API_URL}/api/orders`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(pending),
