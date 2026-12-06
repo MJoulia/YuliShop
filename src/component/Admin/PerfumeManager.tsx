@@ -172,6 +172,7 @@ export default function PerfumeManager() {
   }
 
   return (
+    
     <div className="pm">
       <h1 className="pm__title">Perfume Manager (Admin)</h1>
 
