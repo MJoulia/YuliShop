@@ -6,6 +6,7 @@ import LoginPage from "./component/LoginPage/LoginPage";
 import RegisterPage from "./component/RegisterPage/RegisterPage";
 import HomePage from "./component/Home/HomePage";
 import ProductPage from "./component/ProductPage/ProductPage";
+import Review from "./component/Review/Review";
 
 // Pages protégées
 import CollectionPage from "./component/CollectionPage/CollectionPage";
@@ -24,6 +25,7 @@ export default function App() {
       <Route path="/" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/home" element={<HomePage />} />
+      <Route path="/review" element={<Review />} />
 
       {/* Produit */}
       <Route path="/product/:slug" element={<ProductPage />} />
