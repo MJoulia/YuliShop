@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { FC } from "react";
+import type { FC, ChangeEvent } from "react";
 import Navbar from "../Navbar/Navbar";
 import "./CollectionPage.css";
 
@@ -12,7 +12,7 @@ type Item = {
 const CollectionPage: FC = () => {
   // Récup depuis le login / localStorage
   const [firstName, setFirstName] = useState<string>("");
-  const [avatar, setAvatar] = useState<string>("/images/default-avatar.jpg");
+  const [avatar, setAvatar] = useState<string>("/images/avatar.jpg");
 
   useEffect(() => {
     const f = localStorage.getItem("firstName");
@@ -21,17 +21,47 @@ const CollectionPage: FC = () => {
     if (a) setAvatar(a);
   }, []);
 
+  // Changer la photo de profil
+  const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please choose an image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Image is too big (max 2 MB).");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      setAvatar(result);
+      try {
+        localStorage.setItem("avatar", result);
+      } catch {
+        alert("Could not save the photo, try a smaller image.");
+      }
+    };
+    reader.readAsDataURL(file);
+
+    // permet de re-choisir la même image
+    e.target.value = "";
+  };
+
   // Données d’exemple – remplace par tes vraies données
   const collection: Item[] = [
-    { id: "c1", name: "Rose Elixir",        image: "/images/rose-elixir.jpg" },
-    { id: "c2", name: "Citrus Bloom",       image: "/images/citrus-bloom.jpg" },
-    { id: "c3", name: "Woodland Whisper",   image: "/images/woodland-whisper.jpg" },
-    { id: "c4", name: "Ocean Breeze",       image: "/images/ocean-breeze.jpg" },
+    { id: "c1", name: "Rose Elixir",        image: "/images/yuli.png" },
+    { id: "c2", name: "Citrus Bloom",       image: "/images/citrus.png" },
+    { id: "c3", name: "Woodland Whisper",   image: "/images/woodland.png" },
+    { id: "c4", name: "Ocean Breeze",       image: "/images/ocean.png" },
   ];
 
   const wishlist: Item[] = [
-    { id: "w1", name: "Midnight Orchid",    image: "/images/midnight-orchid.jpg" },
-    { id: "w2", name: "Velvet Dusk",        image: "/images/velvet-dusk.jpg" },
+    { id: "w1", name: "Midnight Orchid",    image: "/images/midnight.png" },
+    { id: "w2", name: "Velvet Dusk",        image: "/images/velvet.png" },
   ];
 
   return (
@@ -40,7 +70,16 @@ const CollectionPage: FC = () => {
       <main className="mc">
         {/* Header profil */}
         <section className="mc-header">
-          <img className="mc-avatar" src={avatar} alt={firstName || "User"} />
+          <label className="mc-avatar-wrap" title="Change photo">
+            <img className="mc-avatar" src={avatar} alt={firstName || "User"} />
+            <span className="mc-avatar-edit">Change</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleAvatarChange}
+              hidden
+            />
+          </label>
           <div className="mc-user">
             <h2>{firstName || "Your Profile"}</h2>
             <p className="mc-sub">Fragrance Enthusiast</p>

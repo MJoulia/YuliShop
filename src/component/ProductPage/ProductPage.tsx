@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import "./ProductPage.css";
 import { API_URL } from "../../config";
 import { addToCart } from "../../cart";
-import yuliFallback from "../../image/yuli.png";
 import Navbar from "../Navbar/Navbar";
 
 /* ===================== Types ===================== */
@@ -70,26 +69,20 @@ function Stars({
 
 /* ===================== Page ===================== */
 export default function ProductPage() {
-
-  //Base64
-
   const { slug } = useParams<{ slug: string }>();
   const [perfume, setPerfume] = useState<Perfume | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
 
-  // Variants
   const [selectedSku, setSelectedSku] = useState<string | null>(null);
   const [qty, setQty] = useState<number>(1);
 
-  // Reviews (public list)
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loadingReviews, setLoadingReviews] = useState<boolean>(true);
   const [page, setPage] = useState<number>(1);
   const [totalReviews, setTotalReviews] = useState<number>(0);
   const [limit] = useState<number>(50);
 
-  // My review
   const [myRating, setMyRating] = useState<number>(0);
   const [myComment, setMyComment] = useState<string>("");
   const [myTitle, setMyTitle] = useState<string>("");
@@ -97,8 +90,6 @@ export default function ProductPage() {
 
   const isLoggedIn = !!localStorage.getItem("yulishop_token");
 
-
-  /* -------- Load product -------- */
   useEffect(() => {
     if (!slug) return;
     setLoading(true);
@@ -119,7 +110,6 @@ export default function ProductPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  /* -------- Load reviews -------- */
   useEffect(() => {
     if (!slug) return;
     let abort = false;
@@ -151,7 +141,6 @@ export default function ProductPage() {
     };
   }, [slug, page, limit]);
 
-  /* -------- Prefill my review -------- */
   useEffect(() => {
     if (!slug || !isLoggedIn) return;
     let abort = false;
@@ -191,7 +180,7 @@ export default function ProductPage() {
   }, [currentVariant, perfume?.variants]);
 
   const cover = useMemo(() => {
-    return perfume?.images?.[0] || yuliFallback;
+    return perfume?.images?.[0] || "/images/yuli.png";
   }, [perfume]);
 
   function addToBasket() {
@@ -248,13 +237,11 @@ export default function ProductPage() {
         return;
       }
 
-      // Refresh reviews
       const listRes = await fetch(`${API_URL}/api/perfumes/${slug}/reviews?page=${page}&limit=${limit}`);
       const listData = await listRes.json();
       setReviews(listData?.reviews || []);
       setTotalReviews(listData?.total || 0);
 
-      // Update product rating
       setPerfume((prev) =>
         prev ? { ...prev, ratingAvg: data?.ratingAvg ?? prev.ratingAvg, ratingCount: data?.ratingCount ?? prev.ratingCount } : prev
       );
@@ -271,7 +258,6 @@ export default function ProductPage() {
     }
   }
 
-  /* -------- Rendering states -------- */
   if (!slug)
     return (
       <>
@@ -301,18 +287,15 @@ export default function ProductPage() {
       </>
     );
 
-  /* -------- Main render -------- */
   return (
     <>
       <Navbar />
       <div className="container">
         <div className="product">
-          {/* Left: image */}
           <div className="gallery">
             <img className="cover" src={cover} alt={perfume.name} width={200} />
           </div>
 
-          {/* Right: info */}
           <div className="info">
             <h1 className="title">{perfume.name}</h1>
             <div className="brand-line">
@@ -334,7 +317,6 @@ export default function ProductPage() {
 
             {perfume.description && <p className="desc">{perfume.description}</p>}
 
-            {/* Variants + price */}
             {(perfume.variants ?? []).length > 0 && (
               <div className="purchase">
                 <div className="row">
@@ -345,9 +327,7 @@ export default function ProductPage() {
                     onChange={(e) => setSelectedSku(e.target.value)}
                   >
                     {(perfume.variants ?? []).map((v) => (
-                      <option key={v.sku} value={v.sku}>
-                        {v.volumeMl} ml
-                      </option>
+                      <option key={v.sku} value={v.sku}>{v.volumeMl} ml</option>
                     ))}
                   </select>
                 </div>
@@ -389,11 +369,9 @@ export default function ProductPage() {
           </div>
         </div>
 
-        {/* ===== Reviews ===== */}
         <section className="feedback">
           <h2>Customer reviews</h2>
 
-          {/* Form if logged in */}
           {isLoggedIn ? (
             <form className="feedback-form" onSubmit={submitReview}>
               <div className="row">
@@ -426,7 +404,6 @@ export default function ProductPage() {
             <p className="muted">Log in to leave a review.</p>
           )}
 
-          {/* Reviews list */}
           {loadingReviews ? (
             <div>Loading reviews…</div>
           ) : (
@@ -448,12 +425,9 @@ export default function ProductPage() {
                 ))}
               </ul>
 
-              {/* Pagination */}
               {totalReviews > limit && (
                 <div className="pagination">
-                  <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-                    ← Previous
-                  </button>
+                  <button disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>← Previous</button>
                   <span>Page {page}</span>
                   <button
                     disabled={page * limit >= totalReviews}

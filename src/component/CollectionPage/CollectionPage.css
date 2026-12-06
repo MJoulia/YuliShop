@@ -106,3 +106,27 @@
   padding: 1.2rem;
   color: #6a737d;
 }
+
+
+.mc-avatar-wrap {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.mc-avatar-edit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 0.8rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.mc-avatar-wrap:hover .mc-avatar-edit {
+  opacity: 1;
+}

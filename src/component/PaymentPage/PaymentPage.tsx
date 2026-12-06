@@ -64,7 +64,7 @@ export default function PaymentPage() {
   }, []);
 
   const validForm = useMemo(() => {
-    const expOk = /^(\d{2})\/(\d{2})$/.test(cardExp);
+    const expOk = /^\d{2}\/\d{2}$/.test(cardExp);
     const cvcOk = /^\d{3,4}$/.test(cardCvc);
     const numOk = luhnValid(cardNumber);
     return cardName.trim().length > 2 && expOk && cvcOk && numOk && !!pending?.items.length;
@@ -84,12 +84,8 @@ export default function PaymentPage() {
 
     setPaying(true);
     try {
-      // 🎭 MOCK: “confirmation” paiement (remplace par Stripe/PayPal plus tard)
       await new Promise((r) => setTimeout(r, 1000));
 
-      // Puis création de l'ordre côté backend
-      // Card details stay in the browser: only the cart lines and address are sent, and the server
-      // recalculates every price.
       const order = await http<{ id: string }>("/orders", {
         method: "POST",
         auth: true,
@@ -99,12 +95,10 @@ export default function PaymentPage() {
           items: pending.items.map((it) => ({ productId: it.productId, sku: it.sku, quantity: it.quantity })),
         }),
       });
-      const id = order.id;
 
-      // Nettoyage
       localStorage.removeItem(LS_PENDING);
       saveCart([]);
-      setSuccessId(id);
+      setSuccessId(order.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Payment failed. Please try again.");
     } finally {
@@ -155,7 +149,6 @@ export default function PaymentPage() {
       <div className="container">
         <h1>Secure payment</h1>
         <div className="grid">
-          {/* Left: card form */}
           <form className="panel" onSubmit={payNow} noValidate>
             <h2>Card details</h2>
 
@@ -219,7 +212,12 @@ export default function PaymentPage() {
 
             {error && <div className="error">{error}</div>}
 
-            <button className="btn primary" type="submit" disabled={!validForm || paying} aria-busy={paying}>
+            <button
+              className="btn primary"
+              type="submit"
+              disabled={!validForm || paying}
+              aria-busy={paying}
+            >
               {paying ? "Processing..." : `Pay now • ${fmtPrice(totals.totalCents)}`}
             </button>
 
@@ -236,7 +234,6 @@ export default function PaymentPage() {
             </p>
           </form>
 
-          {/* Right: order summary */}
           <aside className="panel">
             <h2>Order summary</h2>
             <ul className="lines">
