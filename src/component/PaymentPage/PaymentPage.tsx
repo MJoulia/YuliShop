@@ -34,7 +34,6 @@ type PendingOrder = {
   totals: { subtotalCents: number; shippingCents: number; totalCents: number };
 };
 
-const LS_CART = "yulishop_cart";
 const LS_PENDING = "yulishop_pending_order";
 
 const fmtPrice = (cents: number, locale = "de-DE", currency = "EUR") =>
@@ -69,7 +68,9 @@ export default function PaymentPage() {
     try {
       const raw = localStorage.getItem(LS_PENDING);
       if (raw) setPending(JSON.parse(raw) as PendingOrder);
-    } catch {}
+    } catch {
+      /* corrupted pending order: treated as none */
+    }
   }, []);
 
   const validForm = useMemo(() => {
@@ -102,18 +103,21 @@ export default function PaymentPage() {
       // Puis création de l'ordre côté backend
       const res = await fetch(`${API_URL}/api/orders`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pending),
+        auth: true,
+        body: JSON.stringify({
+          customer: pending.customer,
+          shippingMethod: pending.shippingMethod,
+          items: pending.items.map((it) => ({ productId: it.productId, sku: it.sku, quantity: it.quantity })),
+        }),
       });
-      if (!res.ok) throw new Error(await res.text());
-      const { id } = await res.json();
+      const id = order.id;
 
       // Nettoyage
       localStorage.removeItem(LS_PENDING);
-      localStorage.setItem(LS_CART, JSON.stringify([]));
+      saveCart([]);
       setSuccessId(id);
-    } catch (err: any) {
-      setError(err?.message || "Payment failed. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Payment failed. Please try again.");
     } finally {
       setPaying(false);
     }
