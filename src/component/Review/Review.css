@@ -1,0 +1,15 @@
+.rv-page { max-width: 900px; margin: 0 auto; padding: 24px 16px; }
+.rv-intro { color: #666; margin-bottom: 20px; }
+.rv-error { color: #c0392b; }
+
+.rv-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.rv-card { border: 1px solid #eee; border-radius: 10px; transition: box-shadow .2s; }
+.rv-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+
+.rv-link { display: flex; gap: 16px; align-items: center; padding: 12px; color: inherit; text-decoration: none; }
+.rv-img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+.rv-info { display: flex; flex-direction: column; gap: 4px; }
+.rv-name { font-size: 1.1rem; }
+.rv-brand { color: #888; font-size: .9rem; }
+.rv-stars { color: #f5a623; letter-spacing: 2px; }
+.rv-none { color: #999; font-style: italic; font-size: .9rem; }
